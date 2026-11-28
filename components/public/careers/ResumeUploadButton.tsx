@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { X, Upload, CheckCircle, AlertCircle, ArrowRight, Paperclip } from 'lucide-react'
-import { HoneypotField, useFormStart } from '@/components/public/shared/BotTrap'
+import { HONEYPOT_FIELD, HoneypotField, useFormStart } from '@/components/public/shared/BotTrap'
 
 type Props = {
   jobTitle?: string
@@ -71,7 +71,7 @@ export default function ResumeUploadButton({ jobTitle, label, variant = 'primary
     data.append('phone', form.phone)
     data.append('message', form.message)
     data.append('job_title', jobTitle ?? '')
-    data.append('website', honeypot)
+    data.append(HONEYPOT_FIELD, honeypot)
     data.append('started_at', String(startedAt.current))
     data.append('resume', file)
 

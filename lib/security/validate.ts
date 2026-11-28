@@ -38,15 +38,21 @@ export function requireField(value: string, message: string): string {
 }
 
 /**
+ * Name of the hidden honeypot field. Deliberately meaningless: a name like "website" or "url"
+ * is recognised by browser autofill, which would fill it for a real visitor and lose the lead.
+ */
+export const HONEYPOT_FIELD = 'rk_hp_extra'
+
+/**
  * Bot checks shared by every public form:
- * - `website` is a hidden honeypot field that people never fill in;
+ * - the HONEYPOT_FIELD is hidden, so people never fill it in;
  * - `started_at` is when the visitor first focused the form, and a person takes longer than 3 seconds.
- * Returns true when the submission looks automated. It errs towards letting a submission
+ * Returns why the submission looks automated, or null. It errs towards letting a submission
  * through: a missing timestamp is not treated as a bot, because losing a real lead costs more.
  */
-export function looksAutomated(honeypot: unknown, startedAt: unknown): boolean {
-  if (typeof honeypot === 'string' && honeypot.trim() !== '') return true
+export function botCheck(honeypot: unknown, startedAt: unknown): 'honeypot' | 'too_fast' | null {
+  if (typeof honeypot === 'string' && honeypot.trim() !== '') return 'honeypot'
   const started = Number(startedAt)
-  if (!Number.isFinite(started) || started <= 0) return false
-  return Date.now() - started < 3000
+  if (!Number.isFinite(started) || started <= 0) return null
+  return Date.now() - started < 3000 ? 'too_fast' : null
 }
