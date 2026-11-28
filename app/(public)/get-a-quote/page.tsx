@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Send, CheckCircle2, Phone, Mail } from "lucide-react";
-import { HoneypotField, useFormStart } from "@/components/public/shared/BotTrap";
+import { HONEYPOT_FIELD, HoneypotField, useFormStart } from "@/components/public/shared/BotTrap";
 
 const steps = ["Your Details", "Facility Info", "Confirm"];
 
@@ -46,7 +46,7 @@ export default function GetAQuotePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
-          website: honeypot,
+          [HONEYPOT_FIELD]: honeypot,
           started_at: startedAt.current,
         }),
       });

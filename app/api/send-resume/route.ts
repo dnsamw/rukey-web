@@ -3,7 +3,7 @@ import { ADMIN_EMAIL, FROM, resend } from '@/lib/email/send'
 import { getCareersPageConfig } from '@/lib/data/fetchers'
 import { escapeHtml, escapeHtmlMultiline } from '@/lib/security/html'
 import { clientIp, rateLimit } from '@/lib/security/rate-limit'
-import { cleanLine, cleanText, isEmail, isPhone, looksAutomated } from '@/lib/security/validate'
+import { cleanLine, cleanText, isEmail, isPhone, botCheck, HONEYPOT_FIELD } from '@/lib/security/validate'
 
 const MAX_SIZE = 10 * 1024 * 1024 // 10 MB
 
@@ -34,8 +34,9 @@ export async function POST(req: Request) {
   try {
     const form = await req.formData()
 
-    if (looksAutomated(form.get('website'), form.get('started_at'))) {
-      console.warn('send-resume: submission dropped by bot check')
+    const bot = botCheck(form.get(HONEYPOT_FIELD), form.get('started_at'))
+    if (bot) {
+      console.warn(`send-resume: submission dropped by bot check (${bot})`)
       return NextResponse.json({ ok: true })
     }
 

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { clientIp, rateLimit } from '@/lib/security/rate-limit'
-import { looksAutomated, ValidationError } from '@/lib/security/validate'
+import { botCheck, HONEYPOT_FIELD, ValidationError } from '@/lib/security/validate'
 
 export type FormResult = { ok: true } | { ok: false; error: string }
 
@@ -37,8 +37,10 @@ export async function handleJsonForm(req: Request, opts: Options): Promise<NextR
   }
 
   // Bots get a normal-looking success so they do not learn what tripped the check.
-  if (looksAutomated(body.website, body.started_at)) {
-    console.warn(`${opts.name}: submission dropped by bot check`)
+  // The reason is logged (never the visitor's data) so dropped real leads show up in the logs.
+  const bot = botCheck(body[HONEYPOT_FIELD], body.started_at)
+  if (bot) {
+    console.warn(`${opts.name}: submission dropped by bot check (${bot})`)
     return NextResponse.json({ ok: true })
   }
 

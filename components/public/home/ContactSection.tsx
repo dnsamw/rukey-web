@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Phone, Mail, MapPin, Send, CheckCircle2 } from "lucide-react";
 import SectionHeading from "@/components/public/shared/SectionHeading";
-import { HoneypotField, useFormStart } from "@/components/public/shared/BotTrap";
+import { HONEYPOT_FIELD, HoneypotField, useFormStart } from "@/components/public/shared/BotTrap";
 import type { SiteSettingsData } from "@/lib/data/fetchers";
 import {
   defaultContactPageConfig,
@@ -53,7 +53,7 @@ export default function ContactSection({ settings, config }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
-          website: honeypot,
+          [HONEYPOT_FIELD]: honeypot,
           started_at: startedAt.current,
         }),
       });
