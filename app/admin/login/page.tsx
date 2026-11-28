@@ -1,18 +1,25 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isAdminUser } from "@/lib/security/admin-role";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import Image from "next/image";
 
-export default function AdminLoginPage() {
+const NOT_ADMIN_MESSAGE =
+  "This account does not have admin access. Ask the site owner to grant it.";
+
+function AdminLoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(
+    searchParams.get("error") === "not_admin" ? NOT_ADMIN_MESSAGE : "",
+  );
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,13 +27,21 @@ export default function AdminLoginPage() {
     setError("");
 
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
     if (error) {
       setError("Invalid email or password. Please try again.");
+      setLoading(false);
+      return;
+    }
+
+    // Only accounts with the admin role may use the panel. Sign anyone else out.
+    if (!isAdminUser(data.user)) {
+      await supabase.auth.signOut();
+      setError(NOT_ADMIN_MESSAGE);
       setLoading(false);
       return;
     }
@@ -152,5 +167,14 @@ export default function AdminLoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+// useSearchParams() needs a Suspense boundary so the page can still be prerendered.
+export default function AdminLoginPage() {
+  return (
+    <Suspense>
+      <AdminLoginForm />
+    </Suspense>
   );
 }

@@ -1,3 +1,5 @@
+import { escapeHtml, escapeHtmlMultiline } from '@/lib/security/html'
+
 const PRIMARY    = '#00ABC2'
 const SECONDARY  = '#0C1E27'
 const ACCENT     = '#225067'
@@ -106,12 +108,27 @@ function ctaButton(text: string, href: string): string {
   </tr>`
 }
 
+// ─── Escaping ─────────────────────────────────────────────────────────────────
+// Every value in QuoteData / ContactData comes from a public form. Escape all of it
+// once, at the top of each template, so no field can be missed. The message keeps
+// its line breaks.
+function escapeData<T extends { message?: string | null }>(data: T): T {
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(data)) {
+    out[key] = typeof value === 'string'
+      ? (key === 'message' ? escapeHtmlMultiline(value) : escapeHtml(value))
+      : value
+  }
+  return out as T
+}
+
 // ─── Quote: Admin Notification ────────────────────────────────────────────────
 
 export type QuoteData = {
   name: string
   phone: string
   email?: string | null
+  company?: string | null
   service?: string | null
   facilitySize?: string | null
   frequency?: string | null
@@ -120,6 +137,7 @@ export type QuoteData = {
 }
 
 export function quoteAdminEmail(data: QuoteData): string {
+  data = escapeData(data)
   const body = `
     <!-- Alert banner -->
     <tr>
@@ -142,6 +160,7 @@ export function quoteAdminEmail(data: QuoteData): string {
           ${field('Name', data.name)}
           ${field('Phone', data.phone)}
           ${field('Email', data.email)}
+          ${field('Company', data.company)}
           ${sectionLabel('Facility Details')}
           ${field('Service', data.service)}
           ${field('Facility Size', data.facilitySize)}
@@ -162,6 +181,7 @@ export function quoteAdminEmail(data: QuoteData): string {
 // ─── Quote: Customer Confirmation ─────────────────────────────────────────────
 
 export function quoteConfirmationEmail(data: QuoteData): string {
+  data = escapeData(data)
   const summaryFields = [
     data.service       ? `<tr><td style="padding:8px 0;border-bottom:1px solid ${BORDER};"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="width:130px;"><span style="color:${MUTED};font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;">Service</span></td><td><span style="color:${TEXT};font-size:13px;font-weight:500;">${data.service}</span></td></tr></table></td></tr>` : '',
     data.facilitySize  ? `<tr><td style="padding:8px 0;border-bottom:1px solid ${BORDER};"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="width:130px;"><span style="color:${MUTED};font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;">Facility Size</span></td><td><span style="color:${TEXT};font-size:13px;font-weight:500;">${data.facilitySize}</span></td></tr></table></td></tr>` : '',
@@ -241,6 +261,7 @@ export type ContactData = {
 }
 
 export function contactAdminEmail(data: ContactData): string {
+  data = escapeData(data)
   const body = `
     <!-- Alert banner -->
     <tr>
@@ -279,6 +300,7 @@ export function contactAdminEmail(data: ContactData): string {
 // ─── Contact: Customer Confirmation ───────────────────────────────────────────
 
 export function contactConfirmationEmail(data: ContactData): string {
+  data = escapeData(data)
   const body = `
     <!-- Success icon -->
     <tr>
@@ -303,19 +325,6 @@ export function contactConfirmationEmail(data: ContactData): string {
         </p>
       </td>
     </tr>
-    ${data.message ? `<!-- Their message -->
-    <tr>
-      <td style="background:white;padding:0 32px 28px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${LIGHT_BG};border-radius:10px;border-left:4px solid ${PRIMARY};overflow:hidden;">
-          <tr>
-            <td style="padding:16px 20px;">
-              <p style="color:${ACCENT};font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin:0 0 10px;">Your Message</p>
-              <p style="color:${TEXT};font-size:14px;line-height:1.7;margin:0;">${data.message}</p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>` : ''}
     <!-- Contact info -->
     <tr>
       <td style="background:white;padding:0 32px 36px;">

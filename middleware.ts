@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { isAdminUser } from '@/lib/security/admin-role'
 
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -26,16 +27,18 @@ export async function middleware(request: NextRequest) {
   )
 
   const { data: { user } } = await supabase.auth.getUser()
-  const isAdminRoute = request.nextUrl.pathname.startsWith('/admin')
+  const isAdmin = isAdminUser(user)
   const isLoginPage = request.nextUrl.pathname === '/admin/login'
 
-  // Not logged in and trying to access admin — redirect to login
-  if (isAdminRoute && !isLoginPage && !user) {
-    return NextResponse.redirect(new URL('/admin/login', request.url))
+  // Signed out, or signed in without the admin role: only the login page is reachable.
+  if (!isLoginPage && !isAdmin) {
+    const url = new URL('/admin/login', request.url)
+    if (user) url.searchParams.set('error', 'not_admin')
+    return NextResponse.redirect(url)
   }
 
-  // Already logged in and hitting login page — redirect to dashboard
-  if (isLoginPage && user) {
+  // Admin already signed in and hitting the login page: go to the dashboard.
+  if (isLoginPage && isAdmin) {
     return NextResponse.redirect(new URL('/admin/dashboard', request.url))
   }
 

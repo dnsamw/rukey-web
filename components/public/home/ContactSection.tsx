@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Phone, Mail, MapPin, Send, CheckCircle2 } from "lucide-react";
 import SectionHeading from "@/components/public/shared/SectionHeading";
-import { createClient } from "@/lib/supabase/client";
+import { HoneypotField, useFormStart } from "@/components/public/shared/BotTrap";
 import type { SiteSettingsData } from "@/lib/data/fetchers";
 import {
   defaultContactPageConfig,
@@ -25,6 +25,9 @@ export default function ContactSection({ settings, config }: Props) {
 
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const { startedAt, markStarted } = useFormStart();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -42,33 +45,30 @@ export default function ContactSection({ settings, config }: Props) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setError("");
 
-    const supabase = createClient();
-    const { error } = await supabase.from("contact_messages").insert({
-      name: form.name,
-      email: form.email || null,
-      phone: form.phone.trim(),
-      service: form.service || null,
-      message: form.message || null,
-    });
-
-    setLoading(false);
-    if (!error) {
-      fetch('/api/send-contact-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: form.name,
-          phone: form.phone,
-          email: form.email || null,
-          service: form.service || null,
-          message: form.message || null,
+          ...form,
+          website: honeypot,
+          started_at: startedAt.current,
         }),
-      }).catch(console.error)
-      setSubmitted(true);
-    } else {
-      console.error("Contact form error:", error);
-      alert("Something went wrong. Please try again or call us directly.");
+      });
+      const json: { ok?: boolean; error?: string } = await res
+        .json()
+        .catch(() => ({}));
+      if (res.ok && json.ok) {
+        setSubmitted(true);
+      } else {
+        setError(json.error ?? "Something went wrong. Please try again or call us directly.");
+      }
+    } catch {
+      setError("Network error. Please try again or call us directly.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -198,8 +198,10 @@ export default function ContactSection({ settings, config }: Props) {
             ) : (
               <form
                 onSubmit={handleSubmit}
-                className="bg-gray-50 rounded-2xl p-8 space-y-5"
+                onFocusCapture={markStarted}
+                className="relative bg-gray-50 rounded-2xl p-8 space-y-5"
               >
+                <HoneypotField value={honeypot} onChange={setHoneypot} />
                 {/* Row 1 */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
@@ -279,6 +281,12 @@ export default function ContactSection({ settings, config }: Props) {
                     className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40 focus:border-[var(--color-primary)] transition-all resize-none"
                   />
                 </div>
+
+                {error && (
+                  <p role="alert" className="text-sm text-red-600">
+                    {error}
+                  </p>
+                )}
 
                 {/* Submit */}
                 <button
