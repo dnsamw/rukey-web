@@ -94,7 +94,6 @@ export default async function CareersPage() {
                 </div>
                 <ResumeUploadButton
                   jobTitle={job.title}
-                  toEmail={config.fallback.email}
                   label="Apply Now"
                   variant="secondary"
                 />
@@ -112,7 +111,6 @@ export default async function CareersPage() {
             </p>
 
             <ResumeUploadButton
-              toEmail={config.fallback.email}
               label={config.fallback.button_label}
               variant="primary"
             />

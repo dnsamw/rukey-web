@@ -6,6 +6,7 @@ import AdminShell from "@/components/admin/layout/AdminShell";
 import PageHeader from "@/components/admin/ui/PageHeader";
 import Toast from "@/components/admin/ui/Toast";
 import { Plus, Save, Trash2 } from "lucide-react";
+import { isHexColour } from "@/lib/security/validate";
 
 const defaultTheme = {
   primary: "#00ABC2",
@@ -79,6 +80,15 @@ export default function SettingsPage() {
   };
 
   const handleSave = async () => {
+    const badColour = Object.entries(theme).find(([, v]) => !isHexColour(v));
+    if (badColour) {
+      setToast({
+        message: `"${badColour[1]}" is not a valid colour. Use a hex code like #00ABC2.`,
+        type: "error",
+      });
+      return;
+    }
+
     setSaving(true);
 
     const updates = [

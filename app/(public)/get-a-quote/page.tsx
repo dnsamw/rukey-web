@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Send, CheckCircle2, Phone, Mail } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { HoneypotField, useFormStart } from "@/components/public/shared/BotTrap";
 
 const steps = ["Your Details", "Facility Info", "Confirm"];
 
@@ -11,6 +11,9 @@ export default function GetAQuotePage() {
   const [step, setStep] = useState(0);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const { startedAt, markStarted } = useFormStart();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -35,40 +38,30 @@ export default function GetAQuotePage() {
 
   const handleSubmit = async () => {
     setLoading(true);
+    setError("");
 
-    const supabase = createClient();
-    const { error } = await supabase.from("quote_requests").insert({
-      name: form.name,
-      email: form.email,
-      phone: form.phone || null,
-      company: form.company || null,
-      service: form.service || null,
-      facility_size: form.facilitySize || null,
-      frequency: form.frequency || null,
-      address: form.address || null,
-      message: form.message || null,
-    });
-
-    setLoading(false);
-    if (!error) {
-      fetch('/api/send-quote-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+    try {
+      const res = await fetch("/api/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: form.name,
-          phone: form.phone,
-          email: form.email || null,
-          service: form.service || null,
-          facilitySize: form.facilitySize || null,
-          frequency: form.frequency || null,
-          address: form.address || null,
-          message: form.message || null,
+          ...form,
+          website: honeypot,
+          started_at: startedAt.current,
         }),
-      }).catch(console.error)
-      setSubmitted(true);
-    } else {
-      console.error("Quote form error:", error);
-      alert("Something went wrong. Please try again.");
+      });
+      const json: { ok?: boolean; error?: string } = await res
+        .json()
+        .catch(() => ({}));
+      if (res.ok && json.ok) {
+        setSubmitted(true);
+      } else {
+        setError(json.error ?? "Something went wrong. Please try again or call us directly.");
+      }
+    } catch {
+      setError("Network error. Please try again or call us directly.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -168,7 +161,11 @@ export default function GetAQuotePage() {
             ))}
           </div>
 
-          <div className="bg-white rounded-2xl p-8 shadow-sm">
+          <div
+            className="relative bg-white rounded-2xl p-8 shadow-sm"
+            onFocusCapture={markStarted}
+          >
+            <HoneypotField value={honeypot} onChange={setHoneypot} />
             {/* Step 0 */}
             {step === 0 && (
               <div className="space-y-5">
@@ -355,6 +352,11 @@ export default function GetAQuotePage() {
                     </div>
                   ))}
                 </div>
+                {error && (
+                  <p role="alert" className="mb-4 text-sm text-red-600">
+                    {error}
+                  </p>
+                )}
                 <div className="pt-2 flex justify-between items-center">
                   <button
                     onClick={() => setStep(1)}

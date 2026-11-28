@@ -2,23 +2,26 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { X, Upload, CheckCircle, AlertCircle, ArrowRight, Paperclip } from 'lucide-react'
+import { HoneypotField, useFormStart } from '@/components/public/shared/BotTrap'
 
 type Props = {
   jobTitle?: string
-  toEmail: string
   label: string
   variant?: 'primary' | 'secondary'
 }
 
 type Status = 'idle' | 'submitting' | 'success' | 'error'
 
-export default function ResumeUploadButton({ jobTitle, toEmail, label, variant = 'primary' }: Props) {
+// The recipient is decided on the server from the careers settings; the form never sends it.
+export default function ResumeUploadButton({ jobTitle, label, variant = 'primary' }: Props) {
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState<Status>('idle')
   const [errorMsg, setErrorMsg] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' })
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [honeypot, setHoneypot] = useState('')
+  const { startedAt, markStarted, reset: resetStart } = useFormStart()
 
   useEffect(() => {
     if (!open) return
@@ -40,6 +43,8 @@ export default function ResumeUploadButton({ jobTitle, toEmail, label, variant =
     setErrorMsg('')
     setFile(null)
     setForm({ name: '', email: '', phone: '', message: '' })
+    setHoneypot('')
+    resetStart()
   }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -66,7 +71,8 @@ export default function ResumeUploadButton({ jobTitle, toEmail, label, variant =
     data.append('phone', form.phone)
     data.append('message', form.message)
     data.append('job_title', jobTitle ?? '')
-    data.append('to_email', toEmail)
+    data.append('website', honeypot)
+    data.append('started_at', String(startedAt.current))
     data.append('resume', file)
 
     try {
@@ -137,7 +143,8 @@ export default function ResumeUploadButton({ jobTitle, toEmail, label, variant =
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} onFocusCapture={markStarted} className="relative space-y-4">
+                  <HoneypotField value={honeypot} onChange={setHoneypot} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className={labelClass}>Full Name <span className="text-red-400">*</span></label>

@@ -28,13 +28,18 @@ export default function ImageUploader({ value, onChange, label = 'Image' }: Prop
 
     try {
       const res = await fetch('/api/upload', { method: 'POST', body: formData })
-      const { url } = await res.json()
-      onChange(url ?? '')
-      setUrlInput(url ?? '')
+      const json: { url?: string; error?: string } = await res.json().catch(() => ({}))
+      if (!res.ok || !json.url) {
+        alert(json.error ?? 'Upload failed. Please try a URL instead.')
+        return
+      }
+      onChange(json.url)
+      setUrlInput(json.url)
     } catch {
       alert('Upload failed. Please try a URL instead.')
     } finally {
       setUploading(false)
+      if (fileRef.current) fileRef.current.value = ''
     }
   }
 
@@ -96,7 +101,7 @@ export default function ImageUploader({ value, onChange, label = 'Image' }: Prop
           <input
             ref={fileRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
             onChange={handleFileChange}
             className="hidden"
           />
