@@ -5,12 +5,15 @@
 -- Now an admin is a user whose app_metadata.role is 'admin'. app_metadata can be set
 -- only with the service-role key (SQL editor or dashboard), never by the user.
 --
--- ORDER MATTERS. Run these in this order, or the admin panel stops saving:
+-- ORDER MATTERS. Run these in this order:
 --   1. Supabase dashboard → Authentication → Sign In / Providers: turn OFF "Allow new users to sign up".
 --   2. supabase/scripts/grant-admin.sql for each real admin account.
---   3. This migration.
---   4. Deploy the app (middleware and API routes check the same role).
---   5. Admins sign out and back in, so their session token carries the role.
+--   3. Deploy the app (middleware and API routes check the same role; the public forms
+--      now insert through the server, so they no longer need anon insert rights).
+--   4. Admins sign out and back in, so their session token carries the role.
+--   5. This migration.
+-- Running it before the deploy breaks the old code's quote/contact forms, which insert
+-- from the browser; running it before step 2 or 4 stops the admin panel saving.
 --
 -- Safe to re-run: it drops every existing policy on the listed tables (their names in the
 -- live database are not recorded in this repo) and recreates the intended set.
