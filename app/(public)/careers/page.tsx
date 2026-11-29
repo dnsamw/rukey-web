@@ -11,6 +11,7 @@ import ConfigurableBanner from '@/components/public/shared/ConfigurableBanner'
 import { getBannerForPlacement } from '@/lib/utils/banners'
 import ResumeUploadButton from '@/components/public/careers/ResumeUploadButton'
 import { pageMetadata } from '@/lib/site'
+import { getPerkIcon } from '@/lib/utils/perkIcons'
 
 export const metadata = pageMetadata({
   title: 'Careers',
@@ -57,13 +58,22 @@ export default async function CareersPage() {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading label={config.perks.label} title={config.perks.title} />
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5">
-            {config.perks.items.map((p) => (
-              <div key={p.label} className="bg-gray-50 rounded-2xl p-5 text-center hover:shadow-md transition-shadow">
-                <div className="text-3xl mb-3">{p.icon}</div>
-                <div className="text-sm font-semibold text-[var(--color-secondary)]">{p.label}</div>
-              </div>
-            ))}
+          {/* Centred whatever the number of perks: two per row on phones, up to six on desktop. */}
+          <div className="flex flex-wrap justify-center gap-5">
+            {config.perks.items.map((p) => {
+              const Icon = getPerkIcon(p.icon, p.label)
+              return (
+                <div
+                  key={p.label}
+                  className="w-[calc(50%-10px)] sm:w-48 bg-white border border-gray-100 rounded-2xl p-6 text-center shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col items-center"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center mb-4">
+                    <Icon size={22} strokeWidth={2} />
+                  </div>
+                  <div className="text-sm font-semibold text-[var(--color-secondary)] leading-snug">{p.label}</div>
+                </div>
+              )
+            })}
           </div>
         </div>
       </section>
