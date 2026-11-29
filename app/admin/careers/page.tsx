@@ -21,6 +21,7 @@ import {
   defaultCareersPageConfig,
   type CareersPageConfig,
 } from '@/types/page-config'
+import { getPerkIcon, perkIconName, PERK_ICON_NAMES } from '@/lib/utils/perkIcons'
 
 type JobPosting = {
   id: string
@@ -356,7 +357,7 @@ export default function CareersAdminPage() {
                   ...prev,
                   perks: {
                     ...prev.perks,
-                    items: [...prev.perks.items, { icon: '✨', label: '' }],
+                    items: [...prev.perks.items, { icon: 'CheckCircle2', label: '' }],
                   },
                 }))
               }
@@ -389,22 +390,40 @@ export default function CareersAdminPage() {
           </div>
           <div className="space-y-3">
             {config.perks.items.map((perk, index) => (
-              <div key={`${perk.label}-${index}`} className="grid grid-cols-[80px_1fr_auto] gap-2 items-center">
-                <input
-                  className={inputClass}
-                  value={perk.icon}
-                  onChange={(e) =>
-                    setConfig((prev) => ({
-                      ...prev,
-                      perks: {
-                        ...prev.perks,
-                        items: prev.perks.items.map((entry, entryIndex) =>
-                          entryIndex === index ? { ...entry, icon: e.target.value } : entry,
-                        ),
-                      },
-                    }))
-                  }
-                />
+              <div key={`${perk.label}-${index}`} className="grid grid-cols-[190px_1fr_auto] gap-2 items-center">
+                {(() => {
+                  const iconName = perkIconName(perk.icon, perk.label)
+                  const Icon = getPerkIcon(perk.icon, perk.label)
+                  return (
+                    <div className="flex items-center gap-2">
+                      <span className="w-10 h-10 shrink-0 rounded-xl bg-[var(--color-primary)]/10 text-[var(--color-primary)] flex items-center justify-center">
+                        <Icon size={18} />
+                      </span>
+                      <select
+                        className={inputClass}
+                        value={iconName}
+                        aria-label="Perk icon"
+                        onChange={(e) =>
+                          setConfig((prev) => ({
+                            ...prev,
+                            perks: {
+                              ...prev.perks,
+                              items: prev.perks.items.map((entry, entryIndex) =>
+                                entryIndex === index ? { ...entry, icon: e.target.value } : entry,
+                              ),
+                            },
+                          }))
+                        }
+                      >
+                        {PERK_ICON_NAMES.map((name) => (
+                          <option key={name} value={name}>
+                            {name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )
+                })()}
                 <input
                   className={inputClass}
                   value={perk.label}

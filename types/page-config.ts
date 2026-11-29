@@ -76,6 +76,7 @@ export type ContactPageConfig = {
 }
 
 export type CareersPerk = {
+  // Icon name from lib/utils/perkIcons (older perks may hold an emoji; it is mapped from the label)
   icon: string
   label: string
 }
@@ -246,18 +247,18 @@ export const defaultCareersPageConfig: CareersPageConfig = {
     eyebrow: 'Join Our Team',
     title: 'Careers at Rukey',
     description:
-      "Build a rewarding career with one of Victoria's most respected facility services companies. We invest in our people.",
+      "Join a locally owned Melbourne cleaning team. Steady work, a supportive crew and full training from day one.",
   },
   perks: {
     label: 'Why Work With Us',
     title: 'What We Offer Our Team',
     items: [
-      { icon: '🕐', label: 'Flexible Hours' },
-      { icon: '💼', label: 'Stable Employment' },
-      { icon: '📈', label: 'Career Growth' },
-      { icon: '🛡️', label: 'Full Insurance Cover' },
-      { icon: '🌿', label: 'Eco-Friendly Workplace' },
-      { icon: '🤝', label: 'Supportive Team' },
+      { icon: 'Clock', label: 'Flexible Hours' },
+      { icon: 'CalendarCheck', label: 'Stable Employment' },
+      { icon: 'TrendingUp', label: 'Career Growth' },
+      { icon: 'ShieldCheck', label: 'Full Insurance Cover' },
+      { icon: 'Leaf', label: 'Eco-Friendly Workplace' },
+      { icon: 'Users', label: 'Supportive Team' },
     ],
   },
   jobs: {
