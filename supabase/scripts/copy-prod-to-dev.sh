@@ -51,6 +51,31 @@ pg_dump --data-only --no-owner "${CONTENT_TABLES[@]/#/--table=public.}" -f "$wor
 pg_dump --data-only --no-owner --table=supabase_migrations.schema_migrations -f "$work/history.sql"
 psql -XAt -c "select format('insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values (%L, %L, %L, %L, %L) on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;', id, name, public, file_size_limit, allowed_mime_types) from storage.buckets" > "$work/buckets.sql"
 
+# pg_dump does not reproduce privileges that were revoked from Supabase's default grants (e.g.
+# audit_log is read-only for anon/authenticated), so copy the API roles' table privileges as
+# they are in production: revoke all, then grant exactly what production grants.
+psql -XAt -c "
+  select format('revoke all on table public.%I from anon, authenticated, service_role;', c.relname)
+  from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
+  union all
+  select format('grant %s on table public.%I to %I;', string_agg(privilege_type, ', '), table_name, grantee)
+  from information_schema.role_table_grants
+  where table_schema = 'public' and grantee in ('anon', 'authenticated', 'service_role')
+  group by table_name, grantee" > "$work/grants.sql"
+
+# Storage policies live outside the public schema, and dropping is_admin() removes those that
+# use it, so recreate production's storage.objects policies exactly. An empty search_path makes
+# the policy expressions come out schema-qualified (public.is_admin()).
+psql -XAtq -c "set search_path = ''" -c "
+  select format('drop policy if exists %I on storage.objects;', policyname) from pg_policies
+  where schemaname = 'storage' and tablename = 'objects'
+  union all
+  select format('create policy %I on storage.objects as %s for %s to %s%s%s;',
+    policyname, permissive, cmd, array_to_string(roles, ', '),
+    case when qual is not null then ' using (' || qual || ')' else '' end,
+    case when with_check is not null then ' with check (' || with_check || ')' else '' end)
+  from pg_policies where schemaname = 'storage' and tablename = 'objects'" > "$work/storage-policies.sql"
+
 # The public schema already exists in dev, and postgres may not set supabase_admin's defaults.
 grep -vE '^(CREATE SCHEMA public;|COMMENT ON SCHEMA public |ALTER DEFAULT PRIVILEGES )' "$work/schema.raw.sql" > "$work/schema.sql"
 
@@ -81,6 +106,8 @@ psql -X -q -v ON_ERROR_STOP=1 --single-transaction \
   -f "$work/schema.sql" \
   -f "$work/data.sql" \
   -c "truncate public.audit_log restart identity" \
+  -f "$work/grants.sql" \
+  -f "$work/storage-policies.sql" \
   -f "$work/history.sql" \
   -f "$work/buckets.sql"
 
