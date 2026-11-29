@@ -10,7 +10,7 @@ const FALLBACK: SiteSettingsData['theme'] = {
   primary: '#00ABC2',
   primary_dark: '#00B9D1',
   secondary: '#0C1E27',
-  secondary_dark: '#081419',
+  secondary_dark: '#225067',
 }
 
 /**

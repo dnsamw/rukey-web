@@ -112,27 +112,29 @@ export async function getTestimonials() {
   return data ?? [];
 }
 
+// Shown only if Supabase cannot be reached. Keep in step with the live site_settings rows
+// (general, addresses, social, theme); last matched to production on 2026-11-29.
 const defaultSettings: SiteSettingsData = {
   general: {
-    company_name: "Rukey Facility Services",
-    tagline: "Professional Cleaning Across Australia",
-    phone: "1300 565 576",
-    email: "info@rukey.com.au",
-    abn: "",
+    company_name: "RUKEY Cleaning And Facility Services",
+    tagline: "Commercial Cleaning Across Melbourne's South East, East & CBD",
+    phone: "1300308158",
+    email: "hello@rukeycleaning.com.au",
+    abn: "71 695 507 049  Labour Hire Licence: VICLHL11722",
   },
   addresses: [
-    { area: "Braeside", address: "17 Citrus Street Braeside, VIC 3195" },
+    { area: "Melbourne", address: "Ground Floor 470 St Kilda Rd Melbourne Vic 3004" },
   ],
   social: {
-    facebook: "#",
-    instagram: "#",
-    linkedin: "#",
+    facebook: "",
+    instagram: "",
+    linkedin: "",
   },
   theme: {
-    primary: '#F97316',
-    primary_dark: '#EA6C0A',
-    secondary: '#1E3A5F',
-    secondary_dark: '#162d4a',
+    primary: "#00ABC2",
+    primary_dark: "#00B9D1",
+    secondary: "#0C1E27",
+    secondary_dark: "#225067",
   },
 };
 

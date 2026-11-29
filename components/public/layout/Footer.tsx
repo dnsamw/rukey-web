@@ -36,7 +36,7 @@ export default function Footer({ settings }: Props) {
     { icon: Facebook, href: social.facebook, label: "Facebook" },
     { icon: Instagram, href: social.instagram, label: "Instagram" },
     { icon: Linkedin, href: social.linkedin, label: "LinkedIn" },
-  ];
+  ].filter(({ href }) => href && href.trim() !== "" && href.trim() !== "#"); // hide unset profiles
 
   return (
     <footer className="bg-[var(--color-secondary)] text-white">

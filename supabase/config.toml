@@ -1,5 +1,4 @@
-# Supabase Configuration
-project_id = "gbbwqmvnqjsjzagbnoni"
+project_id = "rukey-web"
 
 [db]
-major_version = 15
+major_version = 17
