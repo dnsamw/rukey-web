@@ -1,34 +1,28 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import Providers from '@/components/Providers'
+import GoogleTag from '@/components/GoogleTag'
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, KEYWORDS, SITE_NAME, SITE_URL } from '@/lib/site'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://rukey.com.au'),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Rukey Facility Services | Professional Cleaning Australia',
-    template: '%s | Rukey Facility Services',
+    default: DEFAULT_TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    'Professional facility cleaning services across Australia. Office, school, medical, gym, retail and industrial cleaning. Get a free quote today.',
-  keywords: [
-    'cleaning services australia',
-    'commercial cleaning melbourne',
-    'facility management victoria',
-    'office cleaning',
-    'school cleaning',
-    'medical cleaning',
-  ],
+  description: DEFAULT_DESCRIPTION,
+  keywords: KEYWORDS,
   openGraph: {
     type: 'website',
     locale: 'en_AU',
-    siteName: 'Rukey Facility Services',
-    title: 'Rukey Facility Services | Professional Cleaning Australia',
-    description: 'Professional facility cleaning services across Australia.',
+    siteName: SITE_NAME,
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Rukey Facility Services',
-    description: 'Professional facility cleaning services across Australia.',
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
   },
   robots: {
     index: true,
@@ -38,9 +32,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-AU" suppressHydrationWarning>
       <body className="bg-white text-gray-900 antialiased">
         <Providers>{children}</Providers>
+        <GoogleTag />
       </body>
     </html>
   )

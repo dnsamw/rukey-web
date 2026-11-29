@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle2, ArrowRight, Phone } from "lucide-react";
+import { CheckCircle2, ArrowRight, Phone, Check } from "lucide-react";
 import { getServiceBySlug, getServices, getSiteSettings, getBanners } from "@/lib/data/fetchers";
 import { getIcon } from "@/lib/utils/iconMap";
 // import { services } from "@/lib/data/services";
@@ -10,6 +10,17 @@ import CTAButton from "@/components/public/shared/CTAButton";
 import { createStaticClient } from "@/lib/supabase/static";
 import ConfigurableBanner from "@/components/public/shared/ConfigurableBanner";
 import { getBannerForPlacement } from "@/lib/utils/banners";
+import { pageMetadata } from "@/lib/site";
+import { formatPhone, telHref } from "@/lib/utils/phone";
+import ServiceFaqs from "@/components/public/services/ServiceFaqs";
+
+// Shown under the quote card on every service page.
+const trustPoints = (licence?: string) => [
+  licence ? `Licensed in Victoria (${licence})` : "Licensed in Victoria",
+  "Police-checked team",
+  "Fully insured",
+  "No lock-in contract",
+];
 
 export async function generateStaticParams() {
   const supabase = createStaticClient()
@@ -26,18 +37,15 @@ export async function generateMetadata({ params }: Props) {
   const service = await getServiceBySlug(slug)
 
   if (!service) {
-    return { title: 'Service Not Found' }
+    return { title: 'Service Not Found', robots: { index: false } }
   }
 
-  return {
+  return pageMetadata({
     title: service.name,
     description: service.short_description,
-    openGraph: {
-      title: `${service.name} | Rukey Facility Services`,
-      description: service.short_description,
-      images: [{ url: service.image_url }],
-    },
-  }
+    path: `/services/${service.slug}`,
+    image: service.image_url,
+  })
 }
 
 type Props = { params: Promise<{ slug: string }> };
@@ -55,6 +63,8 @@ export default async function ServiceDetailPage({ params }: Props) {
   const Icon = getIcon(service.icon_name);
   const related = allServices.filter((s) => s.slug !== slug).slice(0, 3);
   const serviceDetailBanner = getBannerForPlacement(banners, "service_detail_after_content");
+  const sidebarBanner = getBannerForPlacement(banners, "service_detail_sidebar");
+  const { phone, licence } = settings.general;
 
   // const details = serviceDetails[slug] ?? {
   //   fullDescription: service.short_description,
@@ -209,14 +219,25 @@ export default async function ServiceDetailPage({ params }: Props) {
                   </CTAButton>
 
                   <a
-                    href="tel:1300565576"
+                    href={telHref(phone)}
                     className="w-full flex items-center justify-center gap-2 border border-white/20 text-white py-3 rounded-full text-sm font-semibold hover:bg-white/10 transition-colors"
                   >
                     <Phone size={15} />
-                    1300 565 576
+                    {formatPhone(phone)}
                   </a>
                 </div>
+                <ul className="mt-6 pt-5 border-t border-white/10 space-y-2">
+                  {trustPoints(licence).map((point) => (
+                    <li key={point} className="flex items-center gap-2 text-sm text-gray-200">
+                      <Check size={15} className="text-[var(--color-primary)] shrink-0" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
               </div>
+
+              {/* Offer (admin → Banners & Adverts → "Service Detail Sidebar") */}
+              {sidebarBanner ? <ConfigurableBanner banner={sidebarBanner} compact /> : null}
 
               {/* Other services */}
               <div className="bg-gray-50 rounded-2xl p-6">
@@ -257,6 +278,8 @@ export default async function ServiceDetailPage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {service.faqs.length > 0 ? <ServiceFaqs faqs={service.faqs} /> : null}
 
       {serviceDetailBanner ? (
         <section className="pb-8 bg-white">

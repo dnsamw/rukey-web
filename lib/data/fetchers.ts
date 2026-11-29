@@ -9,11 +9,15 @@ import {
   defaultContactPageConfig,
   defaultStatsBarConfig,
   defaultWhyChooseUsConfig,
+  defaultQuoteBannerConfig,
+  defaultVisionMissionValuesConfig,
   type AboutPageConfig,
   type CareersPageConfig,
   type ContactPageConfig,
   type StatsBarConfig,
   type WhyChooseUsConfig,
+  type QuoteBannerConfig,
+  type VisionMissionValuesConfig,
 } from "@/types/page-config";
 
 export type SiteSettingsData = {
@@ -23,6 +27,7 @@ export type SiteSettingsData = {
     phone: string
     email: string
     abn: string
+    licence?: string // Victorian labour hire licence number, e.g. VICLHL11722
   }
   addresses: { area: string; address: string }[]
   social: {
@@ -78,7 +83,12 @@ export async function getServices(): Promise<Service[]> {
     console.error("getServices:", error);
     return [];
   }
-  return data ?? [];
+  return (data ?? []).map(withServiceDefaults);
+}
+
+// Rows from before the faqs column existed have none.
+function withServiceDefaults(row: Service): Service {
+  return { ...row, faqs: Array.isArray(row.faqs) ? row.faqs : [] };
 }
 
 export async function getServiceBySlug(slug: string): Promise<Service | null> {
@@ -94,7 +104,7 @@ export async function getServiceBySlug(slug: string): Promise<Service | null> {
     console.error("getServiceBySlug:", error);
     return null;
   }
-  return data;
+  return data ? withServiceDefaults(data) : null;
 }
 
 export async function getTestimonials() {
@@ -120,7 +130,8 @@ const defaultSettings: SiteSettingsData = {
     tagline: "Commercial Cleaning Across Melbourne's South East, East & CBD",
     phone: "1300308158",
     email: "hello@rukeycleaning.com.au",
-    abn: "71 695 507 049  Labour Hire Licence: VICLHL11722",
+    abn: "71 695 507 049",
+    licence: "VICLHL11722",
   },
   addresses: [
     { area: "Melbourne", address: "Ground Floor 470 St Kilda Rd Melbourne Vic 3004" },
@@ -147,7 +158,9 @@ export async function getSiteSettings(): Promise<SiteSettingsData> {
     const map = Object.fromEntries(data.map((row) => [row.key, row.value]));
 
     return {
-      general: map.general ?? defaultSettings.general,
+      general: map.general
+        ? { ...map.general, company_name: String(map.general.company_name ?? "").trim() }
+        : defaultSettings.general,
       addresses: map.addresses ?? defaultSettings.addresses,
       social: map.social ?? defaultSettings.social,
       theme: map.theme ?? defaultSettings.theme,
@@ -357,4 +370,28 @@ export async function getStatsBarConfig(): Promise<StatsBarConfig> {
   } catch {
     return defaultStatsBarConfig;
   }
+}
+
+// One site_settings value merged over its defaults (top-level keys only).
+async function getSettingWithDefaults<T extends object>(key: string, defaults: T): Promise<T> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", key)
+      .maybeSingle();
+    if (error || !data?.value) return defaults;
+    return { ...defaults, ...(data.value as Partial<T>) };
+  } catch {
+    return defaults;
+  }
+}
+
+export function getQuoteBannerConfig(): Promise<QuoteBannerConfig> {
+  return getSettingWithDefaults("quote_banner", defaultQuoteBannerConfig);
+}
+
+export function getVisionMissionValuesConfig(): Promise<VisionMissionValuesConfig> {
+  return getSettingWithDefaults("vision_mission_values", defaultVisionMissionValuesConfig);
 }

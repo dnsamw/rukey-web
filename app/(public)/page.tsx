@@ -7,13 +7,21 @@ import WhyChooseUs from '@/components/public/home/WhyChooseUs'
 import Testimonials from '@/components/public/home/Testimonials'
 import GetAQuoteBanner from '@/components/public/home/GetAQuoteBanner'
 import ContactSection from '@/components/public/home/ContactSection'
-import { getHeroSlides, getServices, getTestimonials, getSiteSettings, getBanners, getAboutPageConfig, getContactPageConfig, getStatsBarConfig, getWhyChooseUsConfig } from '@/lib/data/fetchers'
+import { getHeroSlides, getServices, getTestimonials, getSiteSettings, getBanners, getAboutPageConfig, getContactPageConfig, getStatsBarConfig, getWhyChooseUsConfig, getVisionMissionValuesConfig } from '@/lib/data/fetchers'
 import MapSection from '@/components/public/shared/MapSection'
 import ConfigurableBanner from '@/components/public/shared/ConfigurableBanner'
 import { getBannerForPlacement } from '@/lib/utils/banners'
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME } from '@/lib/site'
+
+export const metadata = {
+  title: { absolute: DEFAULT_TITLE },
+  description: DEFAULT_DESCRIPTION,
+  alternates: { canonical: '/' },
+  openGraph: { type: 'website', locale: 'en_AU', siteName: SITE_NAME, url: '/', title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION },
+}
 
 export default async function HomePage() {
-  const [slides, services, testimonials, settings, banners, aboutConfig, contactConfig, statsConfig, whyChooseUsConfig] = await Promise.all([
+  const [slides, services, testimonials, settings, banners, aboutConfig, contactConfig, statsConfig, whyChooseUsConfig, vmvConfig] = await Promise.all([
     getHeroSlides(),
     getServices(),
     getTestimonials(),
@@ -23,6 +31,7 @@ export default async function HomePage() {
     getContactPageConfig(),
     getStatsBarConfig(),
     getWhyChooseUsConfig(),
+    getVisionMissionValuesConfig(),
   ])
 
   const homeAfterServicesBanner = getBannerForPlacement(banners, 'home_after_services')
@@ -45,16 +54,16 @@ export default async function HomePage() {
           <ConfigurableBanner banner={homeAfterAboutBanner} />
         </div>
       ) : null}
-      <VisionMissionValues />
+      <VisionMissionValues config={vmvConfig} />
       <WhyChooseUs config={whyChooseUsConfig} />
       {testimonials.length > 0 && <Testimonials testimonials={testimonials} />}
-      <GetAQuoteBanner settings={settings} />
+      <GetAQuoteBanner />
       {homeBeforeContactBanner ? (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
           <ConfigurableBanner banner={homeBeforeContactBanner} />
         </div>
       ) : null}
-      <ContactSection settings={settings} config={contactConfig} />
+      <ContactSection settings={settings} config={contactConfig} services={services} />
       <MapSection settings={settings} hideLeftpanel/>
     </>
   )

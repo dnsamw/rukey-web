@@ -14,7 +14,7 @@ export default function ServicesGrid({ services }: Props) {
         <SectionHeading
           label="What We Do"
           title="Our Cleaning Services"
-          subtitle="From offices to hospitals, schools to gyms — we deliver professional cleaning solutions tailored to every environment across Australia."
+          subtitle="From offices to hospitals, schools to gyms — we deliver professional cleaning solutions tailored to every environment across Melbourne's South East, East & CBD."
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {services?.map((service) => {

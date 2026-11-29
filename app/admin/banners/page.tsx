@@ -22,6 +22,7 @@ const bannerLabels: Record<string, string> = {
   careers_after_roles: 'Careers: After Open Roles',
   contact_after_form: 'Contact: After Contact Section',
   service_detail_after_content: 'Service Detail: After Main Content',
+  service_detail_sidebar: 'Service Detail: Sidebar (under the quote card)',
 }
 
 export default function BannersPage() {

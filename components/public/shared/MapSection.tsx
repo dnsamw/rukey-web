@@ -1,6 +1,7 @@
 import { MapPin, Phone, Mail, ExternalLink, Clock } from "lucide-react";
 import SectionHeading from "@/components/public/shared/SectionHeading";
 import type { SiteSettingsData } from "@/lib/data/fetchers";
+import { formatPhone, telHref } from "@/lib/utils/phone";
 import {
   defaultContactPageConfig,
   type ContactPageConfig,
@@ -27,15 +28,15 @@ export default function MapSection({
   const mainOffice = offices.find((office) => office.is_main) ?? offices[0];
   if (!mainOffice) return null;
 
-  // Build Google Maps embed URL — plain search query, no API key needed
-  const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(
-    mainOffice.address,
-  )}&output=embed&z=15`;
+  // Google Maps search query, no API key needed. Unit prefixes such as "Ground Floor" or
+  // "Level 3" are left out: Maps can misplace the pin when the query starts with them.
+  const mapQuery = mainOffice.address
+    .replace(/^(?:ground floor|(?:level|suite|unit|shop)\s+\w+)[\s,/-]*/i, "")
+    .trim();
+  const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed&z=15`;
 
-  // Build Google Maps directions/search URL for the button
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    mainOffice.address,
-  )}`;
+  // Google Maps search URL for the "Get Directions" button
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
 
   return (
     <section className="py-24 bg-gray-50">
@@ -126,13 +127,13 @@ export default function MapSection({
             {/* Contact */}
             <div className="space-y-3 pt-4 border-t border-white/10">
               <a
-                href={`tel:${general.phone.replace(/\s/g, "")}`}
+                href={telHref(general.phone)}
                 className="flex items-center gap-3 text-gray-300 hover:text-[var(--color-primary)] transition-colors text-sm group"
               >
                 <div className="w-8 h-8 bg-white/10 group-hover:bg-[var(--color-primary)] rounded-lg flex items-center justify-center transition-colors shrink-0">
                   <Phone size={14} />
                 </div>
-                {general.phone}
+                {formatPhone(general.phone)}
               </a>
 
               <a

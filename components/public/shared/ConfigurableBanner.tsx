@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { SiteBanner } from "@/types/banner";
+import PhoneText from "@/components/public/shared/PhoneText";
 
 type Props = {
   banner: SiteBanner | null;
@@ -120,7 +121,7 @@ export default function ConfigurableBanner({
           <p
             className={`${compact ? "mt-3 text-sm" : "mt-4 text-base"} max-w-2xl opacity-90`}
           >
-            {banner.description}
+            <PhoneText text={banner.description} />
           </p>
         ) : null}
 

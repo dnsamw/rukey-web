@@ -55,7 +55,8 @@ export default function WhyChooseUs({ config }: Props) {
               <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-secondary)]/60 to-transparent" />
             </div>
 
-            {/* Floating review card */}
+            {/* Floating review card: hidden when the quote is left empty in admin */}
+            {config.testimonial.quote.trim() ? (
             <div className="absolute bottom-8 left-1/2 -translate-x-1/2 w-72 bg-white rounded-2xl p-5 shadow-2xl">
               <div className="flex items-center gap-1 mb-2">
                 {[...Array(5)].map((_, i) => (
@@ -76,6 +77,7 @@ export default function WhyChooseUs({ config }: Props) {
                 </div>
               </div>
             </div>
+            ) : null}
           </div>
 
         </div>
