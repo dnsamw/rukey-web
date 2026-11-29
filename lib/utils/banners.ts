@@ -1,5 +1,7 @@
 import {
+  BANNER_COLOR_MODES,
   DEFAULT_SITE_BANNERS,
+  type BannerColorMode,
   type BannerPlacement,
   type SiteBanner,
 } from "@/types/banner";
@@ -52,6 +54,9 @@ export function normalizeSiteBanners(input: unknown): SiteBanner[] {
         typeof existing.accent_color === "string"
           ? existing.accent_color
           : defaults.accent_color,
+      color_mode: BANNER_COLOR_MODES.includes(existing.color_mode as BannerColorMode)
+        ? (existing.color_mode as BannerColorMode)
+        : defaults.color_mode,
     };
   });
 }
