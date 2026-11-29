@@ -22,6 +22,9 @@ export default async function ServicesPage() {
     .filter((s) => s.is_active)
     .sort((a, b) => a.order - b.order);
   const servicesBanner = getBannerForPlacement(banners, "services_after_grid");
+  // Offer for visitors arriving from ads: right-hand column on desktop (stays in view while
+  // scrolling), above the service cards on smaller screens.
+  const sidebarBanner = getBannerForPlacement(banners, "services_sidebar");
 
   return (
     <>
@@ -81,7 +84,24 @@ export default async function ServicesPage() {
             subtitle="From daily office maintenance to specialised medical sanitation — we have a solution for every facility type."
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div
+            className={
+              sidebarBanner
+                ? "lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8 lg:items-start"
+                : undefined
+            }
+          >
+          {sidebarBanner ? (
+            <aside className="mb-8 lg:mb-0 lg:order-2 lg:sticky lg:top-28">
+              <ConfigurableBanner banner={sidebarBanner} compact />
+            </aside>
+          ) : null}
+
+          <div
+            className={`grid grid-cols-1 md:grid-cols-2 gap-8 lg:order-1 ${
+              sidebarBanner ? "" : "lg:grid-cols-3"
+            }`}
+          >
             {active.map((service) => {
               const Icon = getIcon(service.icon_name);
               return (
@@ -123,6 +143,7 @@ export default async function ServicesPage() {
                 </Link>
               );
             })}
+          </div>
           </div>
         </div>
       </section>

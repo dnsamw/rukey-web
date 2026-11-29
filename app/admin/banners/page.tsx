@@ -19,6 +19,7 @@ const bannerLabels: Record<string, string> = {
   home_before_contact: 'Home: Before Contact',
   about_after_story: 'About: After Story Section',
   services_after_grid: 'Services: After Services Grid',
+  services_sidebar: 'Services: Sidebar (right on desktop, above the services on mobile)',
   careers_after_roles: 'Careers: After Open Roles',
   contact_after_form: 'Contact: After Contact Section',
   service_detail_after_content: 'Service Detail: After Main Content',
