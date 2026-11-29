@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Home, ArrowLeft, Search } from 'lucide-react'
 import { getSiteSettings } from '@/lib/data/fetchers'
 import ThemeInjector from '@/components/ThemeInjector'
+import { LEGAL_NAME } from '@/lib/site'
 
 
 export default async function NotFoundPage() {
@@ -82,7 +83,7 @@ export default async function NotFoundPage() {
       {/* Bottom footer strip */}
       <div className="bg-[var(--color-secondary)] text-center py-4">
         <p className="text-gray-400 text-xs">
-          © {new Date().getFullYear()} Rukey Facility Services. All rights reserved.
+          © {new Date().getFullYear()} {LEGAL_NAME}. All rights reserved.
         </p>
       </div>
     </div>

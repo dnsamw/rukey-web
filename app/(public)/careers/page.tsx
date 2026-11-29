@@ -10,12 +10,14 @@ import {
 import ConfigurableBanner from '@/components/public/shared/ConfigurableBanner'
 import { getBannerForPlacement } from '@/lib/utils/banners'
 import ResumeUploadButton from '@/components/public/careers/ResumeUploadButton'
+import { pageMetadata } from '@/lib/site'
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Careers',
   description:
-    'Join the Rukey team. Browse current job openings across Victoria and build a rewarding career with one of Australia\'s most respected cleaning companies.',
-}
+    "Cleaning jobs with Rukey Cleaning across Melbourne's South East, East & CBD. See current roles or send us your resume.",
+  path: '/careers',
+})
 
 export default async function CareersPage() {
   const [config, banners, jobs] = await Promise.all([

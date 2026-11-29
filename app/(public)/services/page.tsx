@@ -7,13 +7,14 @@ import { getServices, getSiteSettings, getBanners } from "@/lib/data/fetchers";
 import { getIcon } from "@/lib/utils/iconMap";
 import ConfigurableBanner from "@/components/public/shared/ConfigurableBanner";
 import { getBannerForPlacement } from "@/lib/utils/banners";
-// import { services } from '@/lib/data/services'
+import { pageMetadata } from "@/lib/site";
 
-export const metadata = {
-  title: 'Our Cleaning Services',
+export const metadata = pageMetadata({
+  title: "Commercial Cleaning Services",
   description:
-    'Explore Rukey\'s full range of cleaning services — office, school, medical, gym, council, retail, industrial and window cleaning across Australia.',
-}
+    "Office, school, childcare, medical, aged care, gym, council, retail and strata cleaning across Melbourne's South East, East & CBD. Licensed in VIC. Free quote, no lock-in.",
+  path: "/services",
+});
 
 export default async function ServicesPage() {
   const [services, settings, banners] = await Promise.all([getServices(), getSiteSettings(), getBanners()]);
@@ -54,8 +55,9 @@ export default async function ServicesPage() {
             Our Cleaning Services
           </h1>
           <p className="text-gray-300 max-w-2xl mx-auto text-base leading-relaxed">
-            Comprehensive facility management solutions tailored to every
-            industry — delivered by trained professionals across Australia.
+            Commercial cleaning tailored to every kind of site, delivered by
+            trained, police-checked cleaners across Melbourne&apos;s South East,
+            East &amp; CBD.
           </p>
           <nav className="mt-6 flex justify-center gap-2 text-sm">
             <Link

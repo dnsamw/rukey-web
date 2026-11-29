@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Phone, Mail, MapPin, Send, CheckCircle2 } from "lucide-react";
+import { Phone, Mail, MapPin, Send } from "lucide-react";
 import SectionHeading from "@/components/public/shared/SectionHeading";
 import { HONEYPOT_FIELD, HoneypotField, useFormStart } from "@/components/public/shared/BotTrap";
+import { useRouter } from "next/navigation";
 import type { SiteSettingsData } from "@/lib/data/fetchers";
+import type { Service } from "@/types/service";
+import { formatPhone, telHref } from "@/lib/utils/phone";
 import {
   defaultContactPageConfig,
   type ContactPageConfig,
@@ -13,17 +16,17 @@ import {
 type Props = {
   settings: SiteSettingsData;
   config?: ContactPageConfig;
+  // The "Service Required" options are the active services (admin → Services), plus "Other".
+  services: Pick<Service, "name">[];
 };
 
-export default function ContactSection({ settings, config }: Props) {
+export default function ContactSection({ settings, config, services }: Props) {
   const pageConfig = config ?? defaultContactPageConfig;
   const { general } = settings;
   const visibleOffices = pageConfig.offices.filter((office) => office.is_visible);
-  const serviceOptions = Array.from(
-    new Set([...pageConfig.contact.service_options, "Other"]),
-  ).filter(Boolean);
+  const serviceOptions = [...services.map((s) => s.name), "Other"];
 
-  const [submitted, setSubmitted] = useState(false);
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [honeypot, setHoneypot] = useState("");
@@ -61,7 +64,8 @@ export default function ContactSection({ settings, config }: Props) {
         .json()
         .catch(() => ({}));
       if (res.ok && json.ok) {
-        setSubmitted(true);
+        // The thank-you page is what Google Ads counts as a conversion.
+        router.push("/thank-you");
       } else {
         setError(json.error ?? "Something went wrong. Please try again or call us directly.");
       }
@@ -94,10 +98,10 @@ export default function ContactSection({ settings, config }: Props) {
                   Phone
                 </div>
                 <a
-                  href={`tel:${general.phone.replace(/\s/g, "")}`}
+                  href={telHref(general.phone)}
                   className="text-gray-500 hover:text-[var(--color-primary)] transition-colors text-sm"
                 >
-                  {general.phone}
+                  {formatPhone(general.phone)}
                 </a>
               </div>
             </div>
@@ -167,36 +171,7 @@ export default function ContactSection({ settings, config }: Props) {
 
           {/* Right — form */}
           <div className="lg:col-span-3">
-            {submitted ? (
-              <div className="h-full flex flex-col items-center justify-center text-center py-16 bg-gray-50 rounded-2xl">
-                <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mb-4">
-                  <CheckCircle2 size={32} className="text-emerald-500" />
-                </div>
-                <h3 className="text-xl font-bold text-[var(--color-secondary)] mb-2">
-                  Message Sent!
-                </h3>
-                <p className="text-gray-500 text-sm max-w-xs">
-                  Thanks for reaching out. Our team will get back to you within
-                  one business day.
-                </p>
-                <button
-                  onClick={() => {
-                    setSubmitted(false);
-                    setForm({
-                      name: "",
-                      email: "",
-                      phone: "",
-                      service: "",
-                      message: "",
-                    });
-                  }}
-                  className="mt-6 text-[var(--color-primary)] text-sm font-semibold hover:underline"
-                >
-                  Send another message
-                </button>
-              </div>
-            ) : (
-              <form
+            <form
                 onSubmit={handleSubmit}
                 onFocusCapture={markStarted}
                 className="relative bg-gray-50 rounded-2xl p-8 space-y-5"
@@ -301,13 +276,12 @@ export default function ContactSection({ settings, config }: Props) {
                     </>
                   ) : (
                     <>
-                      Send Message
+                      Get My Free Quote
                       <Send size={16} />
                     </>
                   )}
                 </button>
               </form>
-            )}
           </div>
         </div>
       </div>

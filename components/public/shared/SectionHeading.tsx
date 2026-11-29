@@ -1,3 +1,5 @@
+import PhoneText from '@/components/public/shared/PhoneText'
+
 type Props = {
   label?: string       // Small uppercase label above
   title: string
@@ -23,7 +25,7 @@ export default function SectionHeading({
       </h2>
       {subtitle && (
         <p className="mt-4 text-gray-500 max-w-2xl mx-auto text-base leading-relaxed">
-          {subtitle}
+          <PhoneText text={subtitle} />
         </p>
       )}
       <div className={`mt-4 h-1 w-16 bg-[var(--color-primary)] rounded-full ${centered ? 'mx-auto' : ''}`} />

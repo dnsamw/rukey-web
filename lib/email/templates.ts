@@ -9,6 +9,11 @@ const BORDER     = '#E5E7EB'
 const LIGHT_BG   = '#F3F4F6'
 const LOGO_WHITE = 'https://rukeycleaning.com.au/rukey-logo-white.png'
 
+// Contact details printed in emails. Keep in step with admin → Site Settings.
+const CONTACT_PHONE = '1300 308 158'
+const CONTACT_PHONE_TEL = '1300308158'
+const CONTACT_EMAIL = 'hello@rukeycleaning.com.au'
+
 // ─── Shared layout ────────────────────────────────────────────────────────────
 
 function layout(content: string): string {
@@ -28,11 +33,11 @@ function layout(content: string): string {
         <tr>
           <td style="background:${SECONDARY};border-radius:0 0 16px 16px;padding:28px 32px;text-align:center;">
             <img src="${LOGO_WHITE}" alt="Rukey Cleaning" width="130" height="auto" style="display:block;margin:0 auto 16px;border:0;" />
-            <p style="color:rgba(255,255,255,0.4);font-size:11px;margin:0 0 6px;letter-spacing:0.5px;">Professional Cleaning and Facility Services · Australia</p>
+            <p style="color:rgba(255,255,255,0.4);font-size:11px;margin:0 0 6px;letter-spacing:0.5px;">Commercial Cleaning · Melbourne</p>
             <p style="margin:0;">
               <a href="https://rukeycleaning.com.au" style="color:${PRIMARY};font-size:11px;text-decoration:none;">rukeycleaning.com.au</a>
               <span style="color:rgba(255,255,255,0.2);margin:0 8px;">|</span>
-              <a href="tel:1300565576" style="color:rgba(255,255,255,0.4);font-size:11px;text-decoration:none;">1300 565 576</a>
+              <a href="tel:${CONTACT_PHONE_TEL}" style="color:rgba(255,255,255,0.4);font-size:11px;text-decoration:none;">${CONTACT_PHONE}</a>
             </p>
           </td>
         </tr>
@@ -236,11 +241,11 @@ export function quoteConfirmationEmail(data: QuoteData): string {
           <tr>
             <td style="padding:16px 20px;border-right:1px solid ${BORDER};width:50%;">
               <p style="color:${MUTED};font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:0 0 5px;">Phone</p>
-              <a href="tel:1300565576" style="color:${SECONDARY};font-size:15px;font-weight:700;text-decoration:none;">1300 565 576</a>
+              <a href="tel:${CONTACT_PHONE_TEL}" style="color:${SECONDARY};font-size:15px;font-weight:700;text-decoration:none;">${CONTACT_PHONE}</a>
             </td>
             <td style="padding:16px 20px;width:50%;">
               <p style="color:${MUTED};font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:0 0 5px;">Email</p>
-              <a href="mailto:info@rukeycleaning.com.au" style="color:${PRIMARY};font-size:14px;font-weight:700;text-decoration:none;">info@rukeycleaning.com.au</a>
+              <a href="mailto:${CONTACT_EMAIL}" style="color:${PRIMARY};font-size:14px;font-weight:700;text-decoration:none;">${CONTACT_EMAIL}</a>
             </td>
           </tr>
         </table>
@@ -333,11 +338,11 @@ export function contactConfirmationEmail(data: ContactData): string {
           <tr>
             <td style="padding:16px 20px;border-right:1px solid ${BORDER};width:50%;">
               <p style="color:${MUTED};font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:0 0 5px;">Phone</p>
-              <a href="tel:1300565576" style="color:${SECONDARY};font-size:15px;font-weight:700;text-decoration:none;">1300 565 576</a>
+              <a href="tel:${CONTACT_PHONE_TEL}" style="color:${SECONDARY};font-size:15px;font-weight:700;text-decoration:none;">${CONTACT_PHONE}</a>
             </td>
             <td style="padding:16px 20px;width:50%;">
               <p style="color:${MUTED};font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:0 0 5px;">Email</p>
-              <a href="mailto:info@rukeycleaning.com.au" style="color:${PRIMARY};font-size:14px;font-weight:700;text-decoration:none;">info@rukeycleaning.com.au</a>
+              <a href="mailto:${CONTACT_EMAIL}" style="color:${PRIMARY};font-size:14px;font-weight:700;text-decoration:none;">${CONTACT_EMAIL}</a>
             </td>
           </tr>
         </table>

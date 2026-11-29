@@ -339,3 +339,44 @@ export const defaultStatsBarConfig: StatsBarConfig = {
     { id: 'availability', icon: 'Clock', value: '24/7', label: 'Available Service', is_visible: true },
   ],
 }
+
+// ─── Get a Quote banner (shown at the bottom of most pages) ──────────────────
+
+export type QuoteBannerConfig = {
+  badge: string
+  heading: string
+  highlight: string // part of the heading shown in the accent colour; leave empty for none
+  text: string
+  button_label: string
+}
+
+export const defaultQuoteBannerConfig: QuoteBannerConfig = {
+  badge: 'Free Site Walk-Through',
+  heading: 'Same Cleaners. Fixed Price. No Lock-In.',
+  highlight: 'Fixed Price.',
+  text: "Book a free walk-through and get a fixed-price quote built around your hours and budget. If something's not right, you call the owner directly.",
+  button_label: 'Get a Free Quote',
+}
+
+// ─── Vision, Mission & Values (home page) ────────────────────────────────────
+
+export type VisionMissionValuesConfig = {
+  is_enabled: boolean
+  eyebrow: string
+  title: string
+  vision: string
+  mission: string
+  values: string
+}
+
+export const defaultVisionMissionValuesConfig: VisionMissionValuesConfig = {
+  is_enabled: true,
+  eyebrow: 'Who We Are',
+  title: 'Driven by Purpose, Guided by Values',
+  vision:
+    "To be Australia's most trusted and recognised facility services provider — known for excellence, innovation, and our unwavering commitment to cleaner, healthier environments.",
+  mission:
+    "To deliver consistently outstanding cleaning solutions through well-trained staff, eco-friendly products, and personalised service programs that exceed our clients' expectations every time.",
+  values:
+    'Integrity, reliability, and care are at the heart of everything we do. We treat every facility as our own — with respect for people, property, and the environment.',
+}

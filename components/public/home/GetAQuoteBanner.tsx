@@ -1,12 +1,25 @@
 import Link from 'next/link'
 import { ArrowRight, Phone } from 'lucide-react'
-import type { SiteSettingsData } from '@/lib/data/fetchers'
+import { getQuoteBannerConfig, getSiteSettings } from '@/lib/data/fetchers'
+import { formatPhone, telHref } from '@/lib/utils/phone'
 
-type Props = { settings?: SiteSettingsData }
+// Text is edited in admin → Page Sections; the phone number comes from Site Settings.
+export default async function GetAQuoteBanner() {
+  const [config, settings] = await Promise.all([getQuoteBannerConfig(), getSiteSettings()])
+  const phone = settings.general.phone
 
-export default function GetAQuoteBanner({ settings }: Props) {
-  // TODO - debug - phone number is not showing up in the banner.
-  const phone = settings?.general.phone ?? '1300 565 576'
+  // Show the highlighted words in the accent colour, wherever they sit in the heading.
+  const at = config.highlight ? config.heading.indexOf(config.highlight) : -1
+  const heading =
+    at >= 0 ? (
+      <>
+        {config.heading.slice(0, at)}
+        <span className="text-[var(--color-primary)]">{config.highlight}</span>
+        {config.heading.slice(at + config.highlight.length)}
+      </>
+    ) : (
+      config.heading
+    )
 
   return (
     <section className="relative py-20 overflow-hidden">
@@ -18,34 +31,35 @@ export default function GetAQuoteBanner({ settings }: Props) {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row items-center justify-between gap-10">
           <div className="text-center lg:text-left max-w-2xl">
-            <span className="inline-block bg-[var(--color-primary)]/20 text-[var(--color-primary)] text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4">
-              Free Consultation
-            </span>
+            {config.badge ? (
+              <span className="inline-block bg-[var(--color-primary)]/20 text-[var(--color-primary)] text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4">
+                {config.badge}
+              </span>
+            ) : null}
             <h2 className="text-3xl md:text-4xl font-black text-white mb-4 leading-tight">
-              Ready for a Cleaner,{' '}
-              <span className="text-[var(--color-primary)]">Healthier</span>{' '}
-              Facility?
+              {heading}
             </h2>
-            <p className="text-gray-300 text-base leading-relaxed">
-              Get a free, no-obligation quote tailored to your facility. Our team will assess your
-              needs and build a cleaning program that fits your schedule and budget.
-            </p>
+            {config.text ? (
+              <p className="text-gray-300 text-base leading-relaxed">{config.text}</p>
+            ) : null}
           </div>
           <div className="flex flex-col sm:flex-row lg:flex-col gap-4 shrink-0">
             <Link
               href="/get-a-quote"
               className="inline-flex items-center justify-center gap-2 bg-[var(--color-primary)] text-white px-8 py-4 rounded-full font-bold hover:bg-[var(--color-primary)] transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105"
             >
-              Get a Free Quote
+              {config.button_label || 'Get a Free Quote'}
               <ArrowRight size={18} />
             </Link>
-            
-            <a  href={`tel:${phone.replace(/\s/g, '')}`}
-              className="inline-flex items-center justify-center gap-2 bg-white/10 text-white border border-white/20 px-8 py-4 rounded-full font-semibold hover:bg-white/20 transition-all duration-200"
-            >
-              <Phone size={18} className="text-[var(--color-primary)]" />
-              {phone}
-            </a>
+            {phone ? (
+              <a
+                href={telHref(phone)}
+                className="inline-flex items-center justify-center gap-2 bg-white/10 text-white border border-white/20 px-8 py-4 rounded-full font-semibold hover:bg-white/20 transition-all duration-200"
+              >
+                <Phone size={18} className="text-[var(--color-primary)]" />
+                {formatPhone(phone)}
+              </a>
+            ) : null}
           </div>
         </div>
       </div>

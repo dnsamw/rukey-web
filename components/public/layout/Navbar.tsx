@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X, Phone } from "lucide-react";
 import CTAButton from "@/components/public/shared/CTAButton";
 import type { SiteSettingsData } from "@/lib/data/fetchers";
+import { formatPhone, telHref } from "@/lib/utils/phone";
 import Image from "next/image";
 
 const navLinks = [
@@ -42,13 +43,20 @@ export default function Navbar({ settings }: Props) {
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <span className="text-gray-300">{general.tagline}</span>
 
-          <a
-            href={`tel:${general.phone.replace(/\s/g, "")}`}
-            className="flex items-center gap-2 text-[var(--color-primary)] font-semibold hover:text-white transition-colors"
-          >
-            <Phone size={14} />
-            {general.phone}
-          </a>
+          <div className="flex items-center gap-5">
+            {general.licence ? (
+              <span className="hidden lg:inline text-gray-300">
+                Licensed Labour Hire Provider (VIC) – {general.licence}
+              </span>
+            ) : null}
+            <a
+              href={telHref(general.phone)}
+              className="flex items-center gap-2 text-[var(--color-primary)] font-semibold hover:text-white transition-colors"
+            >
+              <Phone size={14} />
+              {formatPhone(general.phone)}
+            </a>
+          </div>
         </div>
       </div>
 
@@ -160,11 +168,11 @@ export default function Navbar({ settings }: Props) {
             {/* Phone in mobile menu */}
 
             <a
-              href={`tel:${general.phone.replace(/\s/g, "")}`}
+              href={telHref(general.phone)}
               className="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-[var(--color-primary)]"
             >
               <Phone size={15} />
-              {general.phone}
+              {formatPhone(general.phone)}
             </a>
             <div className="pt-2">
               <CTAButton href="/get-a-quote" className="w-full text-center">

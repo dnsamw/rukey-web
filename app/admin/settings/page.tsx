@@ -32,6 +32,7 @@ export default function SettingsPage() {
     phone: "",
     email: "",
     abn: "",
+    licence: "",
   });
 
   const [addresses, setAddresses] = useState<
@@ -51,7 +52,7 @@ export default function SettingsPage() {
 
         data.forEach((row) => {
           if (row.key === "theme") setTheme(row.value);
-          if (row.key === "general") setGeneral(row.value);
+          if (row.key === "general") setGeneral((p) => ({ ...p, ...row.value }));
           if (row.key === "addresses") setAddresses(row.value);
           if (row.key === "social") setSocial(row.value);
         });
@@ -211,10 +212,25 @@ export default function SettingsPage() {
               <input
                 className={inputClass}
                 value={general.abn}
+                placeholder="71 695 507 049"
                 onChange={(e) =>
                   setGeneral((p) => ({ ...p, abn: e.target.value }))
                 }
               />
+            </div>
+            <div>
+              <label className={labelClass}>Labour Hire Licence No.</label>
+              <input
+                className={inputClass}
+                value={general.licence}
+                placeholder="VICLHL11722"
+                onChange={(e) =>
+                  setGeneral((p) => ({ ...p, licence: e.target.value }))
+                }
+              />
+              <p className="text-xs text-gray-400 mt-1">
+                Shown in the top bar, the footer and on every service page.
+              </p>
             </div>
           </div>
         </div>

@@ -234,65 +234,10 @@ export default function ContactAdminPage() {
               />
             </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <label className={labelClass}>Service Options</label>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setForm((prev) => ({
-                      ...prev,
-                      contact: {
-                        ...prev.contact,
-                        service_options: [...prev.contact.service_options, ''],
-                      },
-                    }))
-                  }
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[var(--color-primary)] hover:underline"
-                >
-                  <Plus size={13} /> Add Option
-                </button>
-              </div>
-
-              <div className="space-y-2">
-                {form.contact.service_options.map((option, index) => (
-                  <div key={`${option}-${index}`} className="flex gap-2">
-                    <input
-                      className={inputClass}
-                      value={option}
-                      onChange={(e) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          contact: {
-                            ...prev.contact,
-                            service_options: prev.contact.service_options.map((entry, entryIndex) =>
-                              entryIndex === index ? e.target.value : entry,
-                            ),
-                          },
-                        }))
-                      }
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setForm((prev) => ({
-                          ...prev,
-                          contact: {
-                            ...prev.contact,
-                            service_options: prev.contact.service_options.filter(
-                              (_, entryIndex) => entryIndex !== index,
-                            ),
-                          },
-                        }))
-                      }
-                      className="w-10 h-10 rounded-xl bg-red-50 text-red-400 hover:bg-red-100 flex items-center justify-center"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <p className="text-xs text-gray-400">
+              The form&apos;s &quot;Service Required&quot; list is the active services from Services,
+              plus &quot;Other&quot;.
+            </p>
           </div>
         </div>
 

@@ -6,12 +6,14 @@ import GetAQuoteBanner from '@/components/public/home/GetAQuoteBanner'
 import { getAboutPageConfig, getBanners } from '@/lib/data/fetchers'
 import ConfigurableBanner from '@/components/public/shared/ConfigurableBanner'
 import { getBannerForPlacement } from '@/lib/utils/banners'
+import { pageMetadata } from '@/lib/site'
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'About Us',
   description:
-    "Learn about Rukey's 12+ year history, our mission, values and the team behind Victoria's most trusted facility cleaning company.",
-}
+    "Locally owned commercial cleaning across Melbourne's South East, East & CBD. Licensed in VIC. Free quote, no lock-in.",
+  path: '/about',
+})
 
 export default async function AboutPage() {
   const [config, banners] = await Promise.all([getAboutPageConfig(), getBanners()])

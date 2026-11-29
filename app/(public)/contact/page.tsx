@@ -1,21 +1,24 @@
 import Link from 'next/link'
 import ContactSection from '@/components/public/home/ContactSection'
-import { getSiteSettings, getBanners, getContactPageConfig } from '@/lib/data/fetchers'
+import { getSiteSettings, getBanners, getContactPageConfig, getServices } from '@/lib/data/fetchers'
 import MapSection from '@/components/public/shared/MapSection';
 import ConfigurableBanner from '@/components/public/shared/ConfigurableBanner'
 import { getBannerForPlacement } from '@/lib/utils/banners'
+import { pageMetadata } from '@/lib/site'
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Contact Us',
   description:
-    'Get in touch with Rukey Facility Services. Call 1300 565 576, email us, or fill in our contact form and we\'ll respond within one business day.',
-}
+    "Contact Rukey Cleaning for commercial cleaning across Melbourne's South East, East & CBD. Licensed in VIC. Free quote, no lock-in. We reply within one business day.",
+  path: '/contact',
+})
 
 export default async function ContactPage() {
-  const [settings, banners, pageConfig] = await Promise.all([
+  const [settings, banners, pageConfig, services] = await Promise.all([
     getSiteSettings(),
     getBanners(),
     getContactPageConfig(),
+    getServices(),
   ])
   const contactBanner = getBannerForPlacement(banners, 'contact_after_form')
   return (
@@ -44,7 +47,7 @@ export default async function ContactPage() {
       </section>
       ) : null}
 
-      {pageConfig.sections.contact_form ? <ContactSection settings={settings} config={pageConfig} /> : null}
+      {pageConfig.sections.contact_form ? <ContactSection settings={settings} config={pageConfig} services={services} /> : null}
       {pageConfig.sections.map ? (
         <MapSection settings={settings} config={pageConfig} showHeading={true} hideLeftpanel />
       ) : null}

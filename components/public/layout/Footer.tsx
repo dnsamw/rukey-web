@@ -8,16 +8,10 @@ import {
   Linkedin,
 } from "lucide-react";
 import type { SiteSettingsData } from "@/lib/data/fetchers";
+import type { Service } from "@/types/service";
 import Image from "next/image";
-
-const serviceLinks = [
-  { label: "Office Cleaning", href: "/services/office" },
-  { label: "School Cleaning", href: "/services/school" },
-  { label: "Medical Cleaning", href: "/services/medical" },
-  { label: "Gym Cleaning", href: "/services/gym" },
-  { label: "Window Cleaning", href: "/services/window" },
-  { label: "Floor Maintenance", href: "/services/floor" },
-];
+import { LEGAL_NAME } from "@/lib/site";
+import { formatPhone, telHref } from "@/lib/utils/phone";
 
 const quickLinks = [
   { label: "About Us", href: "/about" },
@@ -27,9 +21,10 @@ const quickLinks = [
   { label: "Contact Us", href: "/contact" },
 ];
 
-type Props = { settings: SiteSettingsData };
+// The services column lists the active services, in the order set in admin → Services.
+type Props = { settings: SiteSettingsData; services: Pick<Service, "name" | "slug">[] };
 
-export default function Footer({ settings }: Props) {
+export default function Footer({ settings, services }: Props) {
   const { general, addresses, social } = settings;
 
   const socialLinks = [
@@ -72,9 +67,10 @@ export default function Footer({ settings }: Props) {
             <p className="text-gray-400 text-sm leading-relaxed mb-2">
               {general.tagline}
             </p>
-            {general.abn && (
-              <p className="text-gray-500 text-xs mb-6">ABN: {general.abn}</p>
-            )}
+            <div className="text-gray-500 text-xs mb-6 space-y-1">
+              {general.abn ? <p>ABN {general.abn}</p> : null}
+              {general.licence ? <p>Labour Hire Licence {general.licence}</p> : null}
+            </div>
 
             {/* Socials */}
             <div className="flex gap-3">
@@ -97,13 +93,13 @@ export default function Footer({ settings }: Props) {
               Our Services
             </h3>
             <ul className="space-y-3">
-              {serviceLinks.map((s) => (
-                <li key={s.href}>
+              {services.map((s) => (
+                <li key={s.slug}>
                   <Link
-                    href={s.href}
+                    href={`/services/${s.slug}`}
                     className="text-gray-400 text-sm hover:text-[var(--color-primary)] transition-colors"
                   >
-                    {s.label}
+                    {s.name}
                   </Link>
                 </li>
               ))}
@@ -137,11 +133,11 @@ export default function Footer({ settings }: Props) {
             <ul className="space-y-4">
               <li>
                 <a
-                  href={`tel:${general.phone.replace(/\s/g, "")}`}
+                  href={telHref(general.phone)}
                   className="flex items-center gap-3 text-gray-400 text-sm hover:text-[var(--color-primary)] transition-colors"
                 >
                   <Phone size={16} className="text-[var(--color-primary)] shrink-0" />
-                  {general.phone}
+                  {formatPhone(general.phone)}
                 </a>
               </li>
               <li>
@@ -193,8 +189,7 @@ export default function Footer({ settings }: Props) {
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row justify-between items-center gap-3">
           <p className="text-gray-500 text-sm">
-            © {new Date().getFullYear()} {general.company_name}. All rights
-            reserved.
+            © {new Date().getFullYear()} {LEGAL_NAME}. All rights reserved.
           </p>
           <div className="flex gap-5">
             <Link

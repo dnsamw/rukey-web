@@ -19,6 +19,7 @@ type Service = {
   full_description: string
   benefits: string[]
   includes: string[]
+  faqs: { question: string; answer: string }[] | null
   image_url: string
   icon_name: string
   order: number
@@ -28,11 +29,13 @@ type Service = {
 const iconOptions = [
   'Building2', 'GraduationCap', 'Heart', 'Dumbbell',
   'Landmark', 'ShoppingBag', 'Factory', 'Wind',
+  'HeartHandshake', 'Building', 'Sparkles',
 ]
 
 const emptyForm = {
   name: '', slug: '', short_description: '', full_description: '',
   benefits: [''], includes: [''], image_url: '', icon_name: 'Building2',
+  faqs: [] as { question: string; answer: string }[],
 }
 
 export default function ServicesEditorPage() {
@@ -79,6 +82,7 @@ export default function ServicesEditorPage() {
       full_description: service.full_description,
       benefits: service.benefits.length ? service.benefits : [''],
       includes: service.includes.length ? service.includes : [''],
+      faqs: service.faqs ?? [],
       image_url: service.image_url,
       icon_name: service.icon_name,
     })
@@ -99,6 +103,28 @@ export default function ServicesEditorPage() {
   const removeListItem = (field: 'benefits' | 'includes', index: number) =>
     setForm((p) => ({ ...p, [field]: p[field].filter((_, i) => i !== index) }))
 
+  const updateFaq = (index: number, field: 'question' | 'answer', value: string) =>
+    setForm((p) => ({ ...p, faqs: p.faqs.map((f, i) => (i === index ? { ...f, [field]: value } : f)) }))
+
+  const moveFaq = (index: number, by: -1 | 1) =>
+    setForm((p) => {
+      const to = index + by
+      if (to < 0 || to >= p.faqs.length) return p
+      const faqs = [...p.faqs]
+      ;[faqs[index], faqs[to]] = [faqs[to], faqs[index]]
+      return { ...p, faqs }
+    })
+
+  // Copy this service's FAQs to every other service (e.g. after changing the "areas" answer).
+  const copyFaqsToAll = async () => {
+    if (!editingService) return
+    const faqs = form.faqs.filter((f) => f.question.trim() && f.answer.trim())
+    if (!window.confirm(`Replace the FAQs on all other services with these ${faqs.length}? Questions that name this service will need editing on each page afterwards.`)) return
+    const { error } = await supabase.from('services').update({ faqs }).neq('id', editingService.id)
+    showToast(error ? 'Failed to copy FAQs.' : 'FAQs copied to all other services.', error ? 'error' : 'success')
+    if (!error) fetchServices()
+  }
+
   const handleSave = async () => {
     if (!form.name || !form.slug || !form.short_description || !form.image_url) {
       showToast('Please fill in all required fields.', 'error')
@@ -110,6 +136,9 @@ export default function ServicesEditorPage() {
       ...form,
       benefits: form.benefits.filter(Boolean),
       includes: form.includes.filter(Boolean),
+      faqs: form.faqs
+        .map((f) => ({ question: f.question.trim(), answer: f.answer.trim() }))
+        .filter((f) => f.question && f.answer),
     }
 
     if (editingService) {
@@ -344,6 +373,60 @@ export default function ServicesEditorPage() {
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* FAQs */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <label className={labelClass}>FAQs (shown at the bottom of the service page)</label>
+              {editingService && form.faqs.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={copyFaqsToAll}
+                  className="text-xs text-gray-500 font-semibold hover:text-[var(--color-primary)]"
+                >
+                  Copy to all other services
+                </button>
+              ) : null}
+            </div>
+            <div className="space-y-3">
+              {form.faqs.map((faq, i) => (
+                <div key={i} className="border border-gray-200 rounded-xl p-3 space-y-2">
+                  <div className="flex gap-2">
+                    <input
+                      className={inputClass}
+                      placeholder="Question"
+                      value={faq.question}
+                      onChange={(e) => updateFaq(i, 'question', e.target.value)}
+                    />
+                    <button type="button" onClick={() => moveFaq(i, -1)} className="text-gray-400 hover:text-gray-600 shrink-0" aria-label="Move up">↑</button>
+                    <button type="button" onClick={() => moveFaq(i, 1)} className="text-gray-400 hover:text-gray-600 shrink-0" aria-label="Move down">↓</button>
+                    <button
+                      type="button"
+                      onClick={() => setForm((p) => ({ ...p, faqs: p.faqs.filter((_, j) => j !== i) }))}
+                      className="text-red-400 hover:text-red-600 shrink-0"
+                      aria-label="Remove question"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <textarea
+                    className={`${inputClass} resize-y`}
+                    rows={3}
+                    placeholder="Answer (line breaks are kept; phone numbers become tap-to-call links)"
+                    value={faq.answer}
+                    onChange={(e) => updateFaq(i, 'answer', e.target.value)}
+                  />
+                </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => setForm((p) => ({ ...p, faqs: [...p.faqs, { question: '', answer: '' }] }))}
+                className="text-xs text-[var(--color-primary)] font-semibold hover:underline"
+              >
+                + Add question
+              </button>
+            </div>
           </div>
 
           {/* Image */}
