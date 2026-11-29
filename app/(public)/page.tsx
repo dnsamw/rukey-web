@@ -64,7 +64,8 @@ export default async function HomePage() {
         </div>
       ) : null}
       <ContactSection settings={settings} config={contactConfig} services={services} />
-      <MapSection settings={settings} hideLeftpanel/>
+      {/* Same offices as the contact page, so both maps show the same location. */}
+      <MapSection settings={settings} config={contactConfig} hideLeftpanel />
     </>
   )
 }
