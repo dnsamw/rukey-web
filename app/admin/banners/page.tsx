@@ -9,8 +9,15 @@ import Modal from '@/components/admin/ui/Modal'
 import ConfirmDialog from '@/components/admin/ui/ConfirmDialog'
 import Toast from '@/components/admin/ui/Toast'
 import { Save, Pencil, Eye, EyeOff, Trash2 } from 'lucide-react'
-import type { SiteBanner } from '@/types/banner'
+import type { BannerColorMode, SiteBanner } from '@/types/banner'
 import { BANNER_PLACEMENTS, DEFAULT_SITE_BANNERS } from '@/types/banner'
+
+// Colour styles: the first two follow the site colours set in Site Settings.
+const COLOR_MODE_OPTIONS: { value: BannerColorMode; label: string; hint: string; swatch: string }[] = [
+  { value: 'theme', label: 'Site theme', hint: 'Navy with teal button. Matches the site.', swatch: 'var(--color-secondary)' },
+  { value: 'highlight', label: 'Offer', hint: 'Teal gradient, white button. Stands out.', swatch: 'linear-gradient(135deg, var(--color-accent), var(--color-primary))' },
+  { value: 'custom', label: 'Custom', hint: 'Pick your own colours.', swatch: 'conic-gradient(#F97316, #1E3A5F, #00ABC2, #F97316)' },
+]
 
 const bannerLabels: Record<string, string> = {
   hero_right: 'Hero Right Side (Desktop) + Mobile Card',
@@ -94,6 +101,7 @@ export default function BannersPage() {
         background_color: banner.background_color || '#ffffff',
         text_color: banner.text_color || '#000000',
         accent_color: banner.accent_color || '#F97316',
+        color_mode: banner.color_mode ?? 'theme',
         updated_at: new Date().toISOString(),
       }
 
@@ -143,6 +151,7 @@ export default function BannersPage() {
         background_color: source.background_color || '#ffffff',
         text_color: source.text_color || '#000000',
         accent_color: source.accent_color || '#F97316',
+        color_mode: source.color_mode ?? 'theme',
         updated_at: new Date().toISOString(),
       }
 
@@ -186,6 +195,7 @@ export default function BannersPage() {
         background_color: source.background_color || '#ffffff',
         text_color: source.text_color || '#000000',
         accent_color: source.accent_color || '#F97316',
+        color_mode: source.color_mode ?? 'theme',
         updated_at: new Date().toISOString(),
       }
 
@@ -409,6 +419,34 @@ function BannerForm({
         </div>
       </div>
 
+      <div>
+        <label className={labelClass}>Colour Style</label>
+        <div className="grid grid-cols-3 gap-2">
+          {COLOR_MODE_OPTIONS.map((option) => {
+            const selected = (formData.color_mode ?? 'theme') === option.value
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setFormData((prev) => ({ ...prev, color_mode: option.value }))}
+                className={`text-left rounded-xl border p-3 transition-colors ${
+                  selected
+                    ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/10'
+                    : 'border-gray-200 hover:bg-gray-50'
+                }`}
+              >
+                <span className="flex items-center gap-2 text-sm font-semibold text-gray-800">
+                  <span className="h-4 w-4 rounded-full border border-gray-200" style={{ background: option.swatch }} />
+                  {option.label}
+                </span>
+                <span className="mt-1 block text-xs text-gray-500">{option.hint}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {(formData.color_mode ?? 'theme') === 'custom' ? (
       <div className="grid grid-cols-3 gap-4">
         <div>
           <label className={labelClass}>Background</label>
@@ -467,6 +505,7 @@ function BannerForm({
           </div>
         </div>
       </div>
+      ) : null}
 
       <div className="flex justify-end gap-3 pt-2">
         <button

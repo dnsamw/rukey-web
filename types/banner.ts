@@ -14,10 +14,16 @@ export const BANNER_PLACEMENTS = [
 
 export type BannerPlacement = (typeof BANNER_PLACEMENTS)[number];
 
+// "theme": site colours from Site Settings. "highlight": stand-out look for offers.
+// "custom": the banner's own background/text/accent colours.
+export const BANNER_COLOR_MODES = ["theme", "highlight", "custom"] as const;
+export type BannerColorMode = (typeof BANNER_COLOR_MODES)[number];
+
 export type SiteBanner = {
   id: string;
   placement: BannerPlacement;
   is_enabled: boolean;
+  color_mode?: BannerColorMode;
   badge: string;
   title: string;
   description: string;
@@ -53,6 +59,7 @@ export const DEFAULT_SITE_BANNERS: SiteBanner[] = [
     id: "home_services",
     placement: "home_after_services",
     is_enabled: false,
+    color_mode: "theme",
     badge: "Popular",
     title: "Bundle Services & Save",
     description: "Combine office cleaning with window cleaning to unlock package pricing.",
@@ -66,6 +73,7 @@ export const DEFAULT_SITE_BANNERS: SiteBanner[] = [
     id: "home_about",
     placement: "home_after_about",
     is_enabled: false,
+    color_mode: "theme",
     badge: "Trusted Team",
     title: "Need a Site Assessment?",
     description: "Our operations manager can inspect your site and recommend a custom schedule.",
@@ -79,6 +87,7 @@ export const DEFAULT_SITE_BANNERS: SiteBanner[] = [
     id: "home_contact",
     placement: "home_before_contact",
     is_enabled: false,
+    color_mode: "theme",
     badge: "Fast Response",
     title: "Get a Same-Day Callback",
     description: "Send your requirements and we will get back to you during business hours.",
@@ -92,6 +101,7 @@ export const DEFAULT_SITE_BANNERS: SiteBanner[] = [
     id: "about_story",
     placement: "about_after_story",
     is_enabled: false,
+    color_mode: "theme",
     badge: "Since 2012",
     title: "Partner With a Proven Team",
     description: "See how our trained staff and QA checks keep facilities spotless year-round.",
@@ -105,6 +115,7 @@ export const DEFAULT_SITE_BANNERS: SiteBanner[] = [
     id: "services_grid",
     placement: "services_after_grid",
     is_enabled: false,
+    color_mode: "theme",
     badge: "Flexible Plans",
     title: "Not Sure Which Service Fits?",
     description: "Tell us your site type and we will recommend the right cleaning package.",
@@ -118,6 +129,7 @@ export const DEFAULT_SITE_BANNERS: SiteBanner[] = [
     id: "services_sidebar",
     placement: "services_sidebar",
     is_enabled: false,
+    color_mode: "highlight",
     badge: "Offer",
     title: "25% Off Your First Month!",
     description: "Switch to Rukey and get 25% of your first month back as a voucher for a deep clean, carpet clean or window clean.",
@@ -131,6 +143,7 @@ export const DEFAULT_SITE_BANNERS: SiteBanner[] = [
     id: "careers_roles",
     placement: "careers_after_roles",
     is_enabled: false,
+    color_mode: "theme",
     badge: "Hiring Now",
     title: "Know Someone Perfect for the Role?",
     description: "Refer a friend and help them build a career with Rukey.",
@@ -144,6 +157,7 @@ export const DEFAULT_SITE_BANNERS: SiteBanner[] = [
     id: "contact_form",
     placement: "contact_after_form",
     is_enabled: false,
+    color_mode: "theme",
     badge: "Need Urgent Support?",
     title: "Speak to Our Team Directly",
     description: "Call us for urgent facility requirements and immediate scheduling support.",
@@ -157,6 +171,7 @@ export const DEFAULT_SITE_BANNERS: SiteBanner[] = [
     id: "service_detail",
     placement: "service_detail_after_content",
     is_enabled: false,
+    color_mode: "theme",
     badge: "Tailored Scope",
     title: "Need This Service Weekly?",
     description: "Request a custom scope and get transparent pricing for your facility.",
@@ -170,6 +185,7 @@ export const DEFAULT_SITE_BANNERS: SiteBanner[] = [
     id: "service_sidebar",
     placement: "service_detail_sidebar",
     is_enabled: false,
+    color_mode: "highlight",
     badge: "Offer",
     title: "25% Off Your First Month!",
     description: "Switch to Rukey and get 25% of your first month back as a voucher for a deep clean, carpet clean or window clean.",

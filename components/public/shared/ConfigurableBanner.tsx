@@ -1,7 +1,38 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { SiteBanner } from "@/types/banner";
 import PhoneText from "@/components/public/shared/PhoneText";
+
+type BannerLook = {
+  background: string;
+  text: string;
+  accent: string;
+  badge: CSSProperties;
+  button: CSSProperties;
+};
+
+const BANNER_LOOKS: Record<string, BannerLook | null> = {
+  // Same family as the navbar top bar, footer and quote banner.
+  theme: {
+    background: "var(--color-secondary)",
+    text: "#FFFFFF",
+    accent: "var(--color-primary)",
+    badge: { borderColor: "var(--color-primary)", color: "var(--color-primary)" },
+    button: { backgroundColor: "var(--color-primary)", color: "#FFFFFF" },
+  },
+  // Offers: deep teal gradient with white badge and button, so they stand out from the
+  // navy sections. The gradient stays dark enough for white text.
+  highlight: {
+    background:
+      "linear-gradient(135deg, var(--color-accent) 0%, color-mix(in srgb, var(--color-primary) 40%, var(--color-accent)) 100%)",
+    text: "#FFFFFF",
+    accent: "#FFFFFF",
+    badge: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF", color: "var(--color-accent)" },
+    button: { backgroundColor: "#FFFFFF", color: "var(--color-secondary)" },
+  },
+  custom: null,
+};
 
 type Props = {
   banner: SiteBanner | null;
@@ -21,12 +52,25 @@ export default function ConfigurableBanner({
   const dropShadow = banner.drop_shadow ?? false;
   const showBadge = banner.show_badge !== false;
 
+  // Colour mode: "theme" follows the site colours (Site Settings), "highlight" is the
+  // stand-out look for offers, "custom" uses the banner's own colours. Banners without a
+  // mode (hero slide banners) keep their own colours.
+  const mode = banner.color_mode ?? "custom";
+  const look = BANNER_LOOKS[mode] ?? null;
+
   const backgroundColor = transparentBg
     ? "transparent"
-    : banner.background_color || "var(--color-secondary)";
-  const textColor = banner.text_color || "#FFFFFF";
-  const accentColor = banner.accent_color || "var(--color-primary)";
-  const shadowClass = dropShadow ? "shadow-2xl shadow-black/30" : "shadow-xl";
+    : look?.background ?? (banner.background_color || "var(--color-secondary)");
+  const textColor = look?.text ?? (banner.text_color || "#FFFFFF");
+  const accentColor = look?.accent ?? (banner.accent_color || "var(--color-primary)");
+  const badgeStyle = look?.badge ?? { borderColor: accentColor, color: accentColor };
+  const buttonStyle = look?.button ?? { backgroundColor: accentColor, color: "#FFFFFF" };
+  const shadowClass =
+    mode === "highlight"
+      ? "shadow-[0_24px_60px_-16px_rgba(0,171,194,0.55)]"
+      : dropShadow
+        ? "shadow-2xl shadow-black/30"
+        : "shadow-xl";
   const borderClass = transparentBg ? "" : "border border-white/10";
   const paddingClass = compact ? "p-5" : "p-8 md:p-10";
 
@@ -62,7 +106,7 @@ export default function ConfigurableBanner({
     return (
       <section
         className={`overflow-hidden rounded-2xl ${borderClass} ${shadowClass} ${className}`}
-        style={{ backgroundColor }}
+        style={{ background: backgroundColor }}
       >
         {banner.image_url ? (
           <div className="relative w-full aspect-video">
@@ -79,7 +123,7 @@ export default function ConfigurableBanner({
             <Link
               href={banner.cta_href}
               className="inline-flex w-full items-center justify-center rounded-full px-6 py-3 text-sm font-bold transition-colors"
-              style={{ backgroundColor: accentColor, color: "#FFFFFF" }}
+              style={buttonStyle}
             >
               {banner.cta_label}
             </Link>
@@ -93,7 +137,7 @@ export default function ConfigurableBanner({
   return (
     <section
       className={`relative overflow-hidden rounded-2xl ${borderClass} ${shadowClass} ${paddingClass} ${className}`}
-      style={{ backgroundColor, color: textColor }}
+      style={{ background: backgroundColor, color: textColor }}
     >
       {!transparentBg && (
         <>
@@ -105,7 +149,7 @@ export default function ConfigurableBanner({
         {showBadge && banner.badge ? (
           <span
             className="mb-4 inline-flex rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-widest"
-            style={{ borderColor: accentColor, color: accentColor }}
+            style={badgeStyle}
           >
             {banner.badge}
           </span>
@@ -130,7 +174,7 @@ export default function ConfigurableBanner({
             <Link
               href={banner.cta_href}
               className="inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-bold transition-colors"
-              style={{ backgroundColor: accentColor, color: "#FFFFFF" }}
+              style={buttonStyle}
             >
               {banner.cta_label}
             </Link>
